@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Macro Graph Field Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: graph-paper "field guide" — picker rail, big plotted figure, notes panel; stacks on phones */
+:root {
+  --paper: #f3f7fb;
+  --card: #ffffff;
+  --grid: #dfe8f1;
+  --line: #c8d4e1;
+  --ink: #14213a;
+  --muted: #586982;
+  --accent: #2155c9;
+  --accent-soft: #e3ebfb;
+  --c-down: #2a63d6;
+  --c-up: #cf4f24;
+  --c-vert: #17845a;
+  --good: #17845a;
+  --bad: #c0392b;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e1520; --card: #141e2d; --grid: #1b2738; --line: #2b3b52;
+    --ink: #e5ecf5; --muted: #93a4bb; --accent: #7aa2ff; --accent-soft: #1d2c47;
+    --c-down: #6e9dff; --c-up: #ff8a5e; --c-vert: #4fcf95; --good: #4fcf95; --bad: #ff7b6e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e1520; --card: #141e2d; --grid: #1b2738; --line: #2b3b52;
+  --ink: #e5ecf5; --muted: #93a4bb; --accent: #7aa2ff; --accent-soft: #1d2c47;
+  --c-down: #6e9dff; --c-up: #ff8a5e; --c-vert: #4fcf95; --good: #4fcf95; --bad: #ff7b6e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 15px/1.55 var(--f-body);
+}
+.wrap {
+  max-width: 1180px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+header.top { border-bottom: 1px solid var(--line); background: var(--card); }
+header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px; }
+.brand h1 { font: 700 1.45rem/1.1 var(--f-display); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.88rem; }
+nav.tabs { display: flex; gap: 4px; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+nav.tabs a {
+  text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.9rem;
+  padding: 6px 14px; border-radius: 999px;
+}
+nav.tabs a[aria-current="page"] { background: var(--ink); color: var(--paper); }
+nav.tabs a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main .wrap { padding-block: 22px 48px; display: grid; gap: 28px; }
+h2 { font: 700 1.25rem/1.2 var(--f-display); margin: 0; text-wrap: balance; }
+h3 { font: 600 0.78rem/1.2 var(--f-body); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 8px; }
+.lede { color: var(--muted); max-width: 68ch; margin: 6px 0 0; }
+
+/* Atlas */
+.picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.picker button {
+  font: 600 0.9rem var(--f-body); color: var(--ink); background: var(--card);
+  border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer;
+}
+.picker button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+:root[data-theme="dark"] .picker button[aria-pressed="true"] { color: #0e1520; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .picker button[aria-pressed="true"] { color: #0e1520; } }
+.atlas { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 860px) { .atlas { grid-template-columns: 1fr; } }
+.figure {
+  background-color: var(--card);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  border: 1px solid var(--line); border-radius: var(--r); padding: 12px;
+}
+.figure svg { display: block; width: 100%; height: auto; }
+.figcap { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 0.78rem var(--f-mono); color: var(--muted); margin-top: 6px; padding: 0 4px; }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.key i { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
+.notes { display: grid; gap: 18px; min-width: 0; }
+.notes .title h2 { font-size: 1.5rem; }
+.notes .title p { margin: 4px 0 0; color: var(--muted); }
+.axes-id { display: grid; gap: 6px; }
+.axis-row { display: grid; grid-template-columns: 70px 1fr; gap: 10px; align-items: baseline; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.axis-row span:first-child { font: 500 0.75rem var(--f-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.axis-row span:last-child { font-weight: 600; }
+ul.tells { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.shifts { display: flex; flex-wrap: wrap; gap: 6px; }
+.shifts button, .btn {
+  font: 500 0.86rem var(--f-body); color: var(--ink); background: var(--card);
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; cursor: pointer;
+}
+.shifts button:hover, .btn:hover { border-color: var(--accent); }
+.shifts button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn.ghost { background: transparent; color: var(--muted); }
+.readout { border-left: 3px solid var(--accent); background: var(--card); border-radius: 0 8px 8px 0; padding: 12px 14px; display: grid; gap: 8px; }
+.readout p { margin: 0; }
+.readout b { font-family: var(--f-display); }
+.readout .muted { color: var(--muted); }
+
+/* Cheat sheet */
+.tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 0.9rem; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 0.74rem var(--f-body); text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); background: var(--paper); }
+tr:last-child td { border-bottom: 0; }
+td.gname { font-family: var(--f-display); font-weight: 700; white-space: nowrap; }
+td.mono { font-family: var(--f-mono); font-size: 0.84rem; }
+
+/* Look-alikes */
+.pairs { display: grid; gap: 22px; }
+.pair { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: grid; gap: 14px; }
+.pair-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
+.pair-head .vs { font: 500 0.8rem var(--f-mono); color: var(--muted); }
+.minis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .minis { grid-template-columns: 1fr; } }
+.mini { border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 18px 18px; }
+.mini svg { width: 100%; height: auto; display: block; }
+.mini .cap { font: 600 0.85rem var(--f-display); text-align: center; margin-top: 2px; }
+.pair table { min-width: 520px; }
+.tip { margin: 0; padding: 10px 12px; background: var(--accent-soft); border-radius: 8px; }
+.tip b { color: var(--accent); }
+
+/* Quiz */
+.quizbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: 600 0.88rem var(--f-body); border: 0; background: var(--card); color: var(--muted); padding: 8px 14px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.score { font: 500 0.9rem var(--f-mono); color: var(--muted); }
+.score b { color: var(--ink); }
+.quizcard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 760px) { .quizcard { grid-template-columns: 1fr; } }
+.qprompt { font: 600 1.15rem/1.35 var(--f-display); margin: 0; text-wrap: balance; }
+.qhint { color: var(--muted); margin: 6px 0 0; font-size: 0.9rem; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 420px) { .choices { grid-template-columns: 1fr; } }
+.choices button { text-align: left; font: 600 0.92rem var(--f-body); background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+.choices button:hover:not(:disabled) { border-color: var(--accent); }
+.choices button.right { border-color: var(--good); box-shadow: inset 0 0 0 1px var(--good); color: var(--good); }
+.choices button.wrong { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); color: var(--bad); }
+.choices button:disabled { cursor: default; }
+.feedback { border-radius: 8px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); }
+.feedback p { margin: 0; }
+.feedback .verdict { font: 700 1rem var(--f-display); margin-bottom: 4px; }
+.feedback.ok .verdict { color: var(--good); }
+.feedback.no .verdict { color: var(--bad); }
+.qcol { display: grid; gap: 14px; min-width: 0; }
+.scenario-box { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; }
+
+/* SVG */
+.ax { stroke: var(--ink); stroke-width: 1.6; fill: none; }
+.axh { fill: var(--ink); }
+.axt { fill: var(--ink); font: 600 13px var(--f-body); }
+.axq { fill: var(--accent); font: 700 15px var(--f-display); }
+.tick { fill: var(--muted); font: 500 12px var(--f-mono); }
+.guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; fill: none; }
+.cv { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.cv.old { opacity: 0.35; stroke-width: 2.4; }
+.down { stroke: var(--c-down); } .up { stroke: var(--c-up); } .vert { stroke: var(--c-vert); }
+.lbl { font: 700 14px var(--f-display); }
+.lbl.down { fill: var(--c-down); stroke: none; } .lbl.up { fill: var(--c-up); stroke: none; } .lbl.vert { fill: var(--c-vert); stroke: none; }
+.lbl.old { opacity: 0.55; }
+.pt { fill: var(--ink); stroke: var(--card); stroke-width: 2; }
+.pt.old { fill: var(--muted); }
+.ptl { fill: var(--ink); font: 700 12px var(--f-mono); }
+.arrow { stroke: var(--ink); stroke-width: 1.8; fill: none; }
+.arrowh { fill: var(--ink); }
+.zone { fill: var(--muted); font: 500 11px var(--f-mono); }
+
+footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--line); }
+footer .wrap { padding-block: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cv, .pt { transition: opacity .2s; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Macro Graph Field Guide</h1>
+      <p>Seven macroeconomics graphs, how to tell them apart, and what moves them.</p>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#atlas" data-view="atlas">Graphs</a>
+      <a href="#lookalikes" data-view="lookalikes">Look-alikes</a>
+      <a href="#quiz" data-view="quiz">Quiz</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ATLAS -->
+  <section id="view-atlas" class="wrap">
+    <div>
+      <h2>Pick a graph, then shift a curve</h2>
+      <p class="lede">The fastest way to identify a macro graph is to read the axes first, then the curve names. Click a shift to see which way the curve moves and what happens at the new equilibrium.</p>
+    </div>
+    <div class="picker" id="picker" role="group" aria-label="Choose a graph"></div>
+    <div class="atlas">
+      <div>
+        <div class="figure"><svg id="mainSvg" viewBox="0 0 450 352" role="img" aria-label="Graph"></svg></div>
+        <div class="figcap">
+          <span class="key"><i style="background:var(--c-down)"></i>downward-sloping</span>
+          <span class="key"><i style="background:var(--c-up)"></i>upward-sloping</span>
+          <span class="key"><i style="background:var(--c-vert)"></i>vertical</span>
+          <span class="key"><i style="background:var(--muted);opacity:.5"></i>before the shift</span>
+        </div>
+      </div>
+      <div class="notes" id="notes"></div>
+    </div>
+    <div>
+      <h2>Cheat sheet</h2>
+      <p class="lede">If you only memorize one thing, memorize the Y-axis. It is different on every graph.</p>
+    </div>
+    <div class="tablebox"><table id="cheat"></table></div>
+  </section>
+
+  <!-- LOOK-ALIKES -->
+  <section id="view-lookalikes" class="wrap" hidden>
+    <div>
+      <h2>Graphs students mix up</h2>
+      <p class="lede">These pairs look almost the same at a glance. Each one has a single detail that gives it away.</p>
+    </div>
+    <div class="pairs" id="pairs"></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="view-quiz" class="wrap" hidden>
+    <div>
+      <h2>Test yourself</h2>
+      <p class="lede">“Name that graph” hides either the axis labels or the curve labels. “Which graph?” gives you a news-style scenario and asks which graph you would draw.</p>
+    </div>
+    <div class="quizbar">
+      <div class="seg" role="group" aria-label="Quiz mode">
+        <button id="modeName" aria-pressed="true">Name that graph</button>
+        <button id="modeScen" aria-pressed="false">Which graph?</button>
+      </div>
+      <div class="score" id="score">Score <b>0</b> / 0</div>
+    </div>
+    <div class="quizcard" id="quizcard"></div>
+  </section>
+</main>
+
+<footer><div class="wrap">Graphs follow the conventions used in AP and introductory college macroeconomics. Curves are drawn as simple straight lines to show direction, not real data.</div></footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Graph data ---------- */
+  var GRAPHS = [
+    {
+      id: "adas", name: "AD–AS", full: "Aggregate Demand & Aggregate Supply",
+      y: "Price Level (PL)", x: "Real GDP (Y)", yt: "PL", xt: "Y",
+      use: "Shows the whole economy's output and price level, and whether it is in a recession, at full employment, or overheating.",
+      tells: [
+        "Y-axis is the <b>price level</b>, the average of all prices, not the price of one good.",
+        "X-axis is <b>real GDP</b>, the economy's total output.",
+        "Three curves: AD slopes down, SRAS slopes up, LRAS is vertical at full-employment output."
+      ],
+      curves: [{ id: "AD", m: "AD", k: "down" }, { id: "SRAS", m: "SRAS", k: "up" }, { id: "LRAS", m: "LRAS", k: "vert" }],
+      eq: ["AD", "SRAS"],
+      shifts: [
+        { label: "AD right", mv: { AD: [16, 0] }, cause: "Consumer or business confidence rises, government spends more, taxes fall, net exports rise, or the money supply grows.", result: "Price level ↑ and real GDP ↑, unemployment ↓. Output is now right of LRAS: an inflationary gap." },
+        { label: "AD left", mv: { AD: [-16, 0] }, cause: "Confidence falls, government spending is cut, taxes rise, or net exports fall.", result: "Price level ↓ and real GDP ↓, unemployment ↑. Output is left of LRAS: a recessionary gap." },
+        { label: "SRAS left", mv: { SRAS: [-16, 0] }, cause: "Input costs rise (oil, wages), a supply shock such as a drought, or higher expected inflation.", result: "Price level ↑ while real GDP ↓. This is stagflation." },
+        { label: "SRAS right", mv: { SRAS: [16, 0] }, cause: "Input costs fall, productivity rises, or business taxes and regulations ease.", result: "Price level ↓ and real GDP ↑, unemployment ↓." },
+        { label: "LRAS right", mv: { LRAS: [16, 0], SRAS: [16, 0] }, cause: "More or better resources: capital, workers, education, technology.", result: "Long-run economic growth. Full-employment output rises, so LRAS and SRAS both move right." }
+      ],
+      confuse: "Phillips curve (it is the mirror image)."
+    },
+    {
+      id: "money", name: "Money Market", full: "The Money Market",
+      y: "Nominal Interest Rate (i)", x: "Quantity of Money (QM)", yt: "i", xt: "QM",
+      use: "Shows how the central bank's money supply and the public's demand for money set the nominal interest rate. Used for monetary policy.",
+      tells: [
+        "Y-axis is the <b>nominal</b> interest rate.",
+        "Money supply (MS) is <b>vertical</b> because the central bank sets it. The interest rate does not change it.",
+        "Money demand (MD) slopes down: higher rates make holding cash more costly."
+      ],
+      curves: [{ id: "MD", m: "MD", k: "down" }, { id: "MS", m: "MS", k: "vert" }],
+      eq: ["MD", "MS"],
+      shifts: [
+        { label: "MS right", mv: { MS: [16, 0] }, cause: "Expansionary policy: the Fed buys bonds, lowers the discount rate, or lowers the reserve requirement.", result: "Nominal interest rate ↓. Borrowing and investment rise, so AD shifts right." },
+        { label: "MS left", mv: { MS: [-16, 0] }, cause: "Contractionary policy: the Fed sells bonds, raises the discount rate, or raises the reserve requirement.", result: "Nominal interest rate ↑. Investment falls, so AD shifts left." },
+        { label: "MD right", mv: { MD: [16, 0] }, cause: "The price level or real GDP rises, so people need more money for transactions.", result: "Nominal interest rate ↑ with the money supply unchanged." },
+        { label: "MD left", mv: { MD: [-16, 0] }, cause: "The price level or real GDP falls, or people use cards and digital payments instead of cash.", result: "Nominal interest rate ↓." }
+      ],
+      confuse: "Loanable funds market (both have an interest rate on the Y-axis)."
+    },
+    {
+      id: "lf", name: "Loanable Funds", full: "The Loanable Funds Market",
+      y: "Real Interest Rate (r)", x: "Quantity of Loanable Funds (QLF)", yt: "r", xt: "QLF",
+      use: "Shows how savers (supply) and borrowers (demand) set the real interest rate. Used for government borrowing and crowding out.",
+      tells: [
+        "Y-axis is the <b>real</b> interest rate, not nominal.",
+        "Supply slopes <b>up</b>: savers lend more when the reward is higher. It is not vertical.",
+        "Curves are labeled S<sub>LF</sub> and D<sub>LF</sub>."
+      ],
+      curves: [{ id: "D", m: "D", s: "LF", k: "down" }, { id: "S", m: "S", s: "LF", k: "up" }],
+      eq: ["D", "S"],
+      shifts: [
+        { label: "Demand right", mv: { D: [16, 0] }, cause: "The government borrows to pay for a budget deficit, or firms expect higher returns on new investment.", result: "Real interest rate ↑. Private investment is crowded out. (Some textbooks show a deficit as supply shifting left instead. Both raise r.)" },
+        { label: "Demand left", mv: { D: [-16, 0] }, cause: "The government borrows less, or firms become pessimistic about investment.", result: "Real interest rate ↓." },
+        { label: "Supply right", mv: { S: [16, 0] }, cause: "Households save more, the government runs a surplus, or foreign capital flows in.", result: "Real interest rate ↓, so investment rises and long-run growth improves." },
+        { label: "Supply left", mv: { S: [-16, 0] }, cause: "Households save less, or capital flows out of the country.", result: "Real interest rate ↑." }
+      ],
+      confuse: "Money market and foreign exchange market."
+    },
+    {
+      id: "phillips", name: "Phillips Curve", full: "The Phillips Curve",
+      y: "Inflation Rate (%)", x: "Unemployment Rate (%)", yt: "π", xt: "u",
+      use: "Shows the short-run tradeoff between inflation and unemployment, and that no tradeoff exists in the long run.",
+      tells: [
+        "Y-axis is the <b>inflation rate</b>, a percent change, not the price level.",
+        "X-axis is the <b>unemployment rate</b>, not output.",
+        "SRPC slopes <b>down</b>. LRPC is vertical at the natural rate of unemployment."
+      ],
+      curves: [{ id: "SRPC", m: "SRPC", k: "down" }, { id: "LRPC", m: "LRPC", k: "vert" }],
+      eq: ["SRPC", "LRPC"],
+      shifts: [
+        { label: "Move up SRPC", along: ["SRPC", -14], cause: "AD shifts right.", result: "Inflation ↑ and unemployment ↓. This is a movement along the SRPC, not a shift." },
+        { label: "Move down SRPC", along: ["SRPC", 14], cause: "AD shifts left.", result: "Inflation ↓ and unemployment ↑. Again a movement along the curve." },
+        { label: "SRPC right", mv: { SRPC: [14, 0] }, cause: "SRAS shifts left: higher expected inflation or a supply shock such as an oil price spike.", result: "More inflation at every unemployment rate. The tradeoff gets worse." },
+        { label: "SRPC left", mv: { SRPC: [-14, 0] }, cause: "SRAS shifts right: lower expected inflation or cheaper inputs.", result: "Less inflation at every unemployment rate." },
+        { label: "LRPC left", mv: { LRPC: [-14, 0], SRPC: [-14, 0] }, cause: "The natural rate of unemployment falls, for example from better job matching or training. Matches LRAS shifting right.", result: "Lower unemployment is possible without extra inflation." }
+      ],
+      confuse: "AD–AS (it is the mirror image)."
+    },
+    {
+      id: "forex", name: "Foreign Exchange", full: "Foreign Exchange Market (for U.S. dollars)",
+      y: "Price of the Dollar (€ per $)", x: "Quantity of Dollars (Q$)", yt: "€/$", xt: "Q$",
+      use: "Shows how the value of a currency is set. A higher price means the dollar appreciated.",
+      tells: [
+        "Y-axis is an <b>exchange rate</b>: one currency priced in another, such as euros per dollar.",
+        "X-axis is the quantity of one specific currency.",
+        "Curves are labeled with the currency, like S<sub>$</sub> and D<sub>$</sub>."
+      ],
+      curves: [{ id: "D", m: "D", s: "$", k: "down" }, { id: "S", m: "S", s: "$", k: "up" }],
+      eq: ["D", "S"],
+      shifts: [
+        { label: "Demand right", mv: { D: [16, 0] }, cause: "Foreigners buy more U.S. goods, U.S. interest rates rise and attract investors, or U.S. inflation is lower than abroad.", result: "The dollar appreciates (€/$ ↑). U.S. exports get more expensive, so net exports ↓." },
+        { label: "Demand left", mv: { D: [-16, 0] }, cause: "Foreigners want fewer U.S. goods or assets, or U.S. interest rates fall.", result: "The dollar depreciates (€/$ ↓). U.S. exports get cheaper, so net exports ↑." },
+        { label: "Supply right", mv: { S: [16, 0] }, cause: "Americans buy more foreign goods or foreign assets, so they sell dollars.", result: "The dollar depreciates (€/$ ↓)." },
+        { label: "Supply left", mv: { S: [-16, 0] }, cause: "Americans buy fewer foreign goods or assets.", result: "The dollar appreciates (€/$ ↑)." }
+      ],
+      confuse: "Loanable funds market (same S and D shapes)."
+    },
+    {
+      id: "reserves", name: "Reserves Market", full: "Market for Bank Reserves (ample reserves)",
+      y: "Federal Funds Rate (FFR)", x: "Quantity of Reserves (QR)", yt: "FFR", xt: "QR",
+      use: "Shows how the Fed sets the policy rate today. With ample reserves, it moves the rate by changing the interest it pays on reserves (IORB).",
+      tells: [
+        "Y-axis is the <b>federal funds rate</b>, the rate banks charge each other overnight.",
+        "Demand for reserves curves down and then goes <b>flat</b> at the IORB rate. No other graph has this shape.",
+        "Supply of reserves is vertical, sitting in the flat part when reserves are ample."
+      ],
+      curves: [{ id: "DR", m: "D", s: "R", k: "resD" }, { id: "SR", m: "S", s: "R", k: "vert", bx: 68 }],
+      eq: ["DR", "SR"],
+      shifts: [
+        { label: "Raise IORB", mv: { DR: [0, 14] }, cause: "The Fed raises the interest rate on reserve balances (contractionary).", result: "The flat part of demand moves up, so the federal funds rate ↑." },
+        { label: "Lower IORB", mv: { DR: [0, -10] }, cause: "The Fed lowers the interest rate on reserve balances (expansionary).", result: "The flat part of demand moves down, so the federal funds rate ↓." },
+        { label: "More reserves", mv: { SR: [16, 0] }, cause: "The Fed buys bonds while reserves are already ample.", result: "The federal funds rate barely changes. Supply is still in the flat part of demand." },
+        { label: "Reserves become limited", mv: { SR: [-42, 0] }, cause: "The Fed shrinks reserves so much that supply reaches the sloped part of demand.", result: "Now changes in reserves do move the rate. Here the federal funds rate ↑." }
+      ],
+      confuse: "Money market (both have a vertical supply curve)."
+    },
+    {
+      id: "ppc", name: "PPC", full: "Production Possibilities Curve",
+      y: "Consumer Goods", x: "Capital Goods", yt: "", xt: "",
+      use: "Shows the most an economy can produce of two goods with its resources. Used for scarcity, opportunity cost, efficiency, and growth.",
+      tells: [
+        "Axes are <b>two goods</b>, not prices or rates.",
+        "One curve bowed out from the origin, with no supply or demand.",
+        "Points: <b>A</b> on the curve is efficient, <b>B</b> inside means unused resources (unemployment), <b>C</b> outside is unattainable for now."
+      ],
+      curves: [{ id: "PPC", m: "PPC", k: "ppc" }],
+      eq: null,
+      shifts: [
+        { label: "Shift outward", mv: { PPC: [14, 0] }, cause: "More resources or better technology. Investing in capital goods today makes this more likely.", result: "Economic growth. Point C may now be attainable." },
+        { label: "Shift inward", mv: { PPC: [-14, 0] }, cause: "Resources are lost: war, natural disaster, a shrinking labor force.", result: "The economy can produce less of both goods." }
+      ],
+      confuse: "None of the others: it is the only graph with goods on both axes."
+    }
+  ];
+  var BY = {}; GRAPHS.forEach(function (g) { BY[g.id] = g; });
+
+  /* ---------- Drawing ---------- */
+  var W = 450, L = 66, T = 16, PW = 350, PH = 282;
+  function sx(x) { return L + x / 100 * PW; }
+  function sy(y) { return T + PH - y / 100 * PH; }
+  function f1(n) { return n.toFixed(1); }
+  var SUBN = { 1: "₁", 2: "₂" };
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  function colorClass(k) { return k === "up" ? "up" : k === "vert" ? "vert" : "down"; }
+
+  function makeCurve(c, off) {
+    var dx = off ? off[0] : 0, dy = off ? off[1] : 0;
+    var bx = c.bx != null ? c.bx : 50, by = c.by != null ? c.by : 50;
+    switch (c.k) {
+      case "down": return { f: function (x) { return by + dy - 0.85 * (x - bx - dx); }, lo: bx + dx - 38, hi: bx + dx + 38, k: c.k };
+      case "up": return { f: function (x) { return by + dy + 0.85 * (x - bx - dx); }, lo: bx + dx - 38, hi: bx + dx + 38, k: c.k };
+      case "vert": return { vx: bx + dx, k: c.k };
+      case "ppc": var r = 72 + dx; return { f: function (x) { return Math.sqrt(Math.max(0, r * r - x * x)); }, lo: 0, hi: r, r: r, k: c.k };
+      case "resD": return { f: function (x) { return 18 + dy + 62 * Math.exp(-(x - 5) / 14); }, lo: 3, hi: 96, k: c.k };
+    }
+  }
+
+  function samples(cv) {
+    var pts = [], n = 140;
+    for (var i = 0; i <= n; i++) {
+      var x = cv.lo + (cv.hi - cv.lo) * i / n, y = cv.f(x);
+      pts.push({ x: x, y: y, ok: x >= 0 && x <= 97 && y >= 0 && y <= 95 });
+    }
+    return pts;
+  }
+  function pathFor(cv) {
+    if (cv.vx != null) return "M" + f1(sx(cv.vx)) + "," + f1(sy(2)) + " L" + f1(sx(cv.vx)) + "," + f1(sy(90));
+    var d = "", pen = false;
+    samples(cv).forEach(function (p) {
+      if (p.ok) { d += (pen ? "L" : "M") + f1(sx(p.x)) + "," + f1(sy(p.y)); pen = true; } else pen = false;
+    });
+    return d;
+  }
+  function labelPos(cv) {
+    if (cv.vx != null) return [cv.vx, 93, "middle"];
+    if (cv.k === "ppc") return [cv.r * 0.96, cv.f(cv.r * 0.96) + 2, "start"];
+    var pts = samples(cv).filter(function (p) { return p.ok; });
+    var p = pts[pts.length - 1];
+    return [p.x, p.y, "start"];
+  }
+  function anchor(cv) {
+    if (cv.vx != null) return [cv.vx, 80];
+    if (cv.k === "ppc") return [cv.r / Math.SQRT2, cv.r / Math.SQRT2];
+    if (cv.k === "resD") return [16, cv.f(16)];
+    // point on curve where y = 76
+    var lo = cv.lo, hi = cv.hi;
+    for (var i = 0; i < 50; i++) {
+      var m = (lo + hi) / 2, ym = cv.f(m);
+      var goRight = cv.k === "down" ? ym > 76 : ym < 76;
+      if (goRight) lo = m; else hi = m;
+    }
+    return [(lo + hi) / 2, 76];
+  }
+  function intersect(a, b) {
+    if (a.vx != null && b.vx != null) return null;
+    if (a.vx != null) return [a.vx, b.f(a.vx)];
+    if (b.vx != null) return [b.vx, a.f(b.vx)];
+    var lo = 0, hi = 100, g = function (x) { return a.f(x) - b.f(x); }, glo = g(lo);
+    for (var i = 0; i < 60; i++) {
+      var m = (lo + hi) / 2, gm = g(m);
+      if ((gm > 0) === (glo > 0)) { lo = m; glo = gm; } else hi = m;
+    }
+    var x = (lo + hi) / 2;
+    return [x, a.f(x)];
+  }
+  function label(main, sub, idx, x, y, anchorSide, cls) {
+    var dx = anchorSide === "start" ? 5 : 0, dyy = anchorSide === "middle" ? -4 : 4;
+    var s = '<text class="lbl ' + cls + '" x="' + f1(sx(x) + dx) + '" y="' + f1(sy(y) + dyy) + '" text-anchor="' + anchorSide + '">' + esc(main);
+    if (sub) s += '<tspan font-size="10" dy="4">' + esc(sub) + '</tspan>';
+    if (idx) s += '<tspan>' + idx + '</tspan>';
+    return s + "</text>";
+  }
+  function arrow(p, q) {
+    var x1 = sx(p[0]), y1 = sy(p[1]), x2 = sx(q[0]), y2 = sy(q[1]);
+    var ang = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1);
+    if (len < 8) return "";
+    // shorten a bit at both ends
+    var pad = 6;
+    x1 += Math.cos(ang) * pad; y1 += Math.sin(ang) * pad; x2 -= Math.cos(ang) * pad; y2 -= Math.sin(ang) * pad;
+    var h = 8, w = 4.5;
+    var bxp = x2 - Math.cos(ang) * h, byp = y2 - Math.sin(ang) * h;
+    var lx = bxp + Math.sin(ang) * w, ly = byp - Math.cos(ang) * w, rx = bxp - Math.sin(ang) * w, ry = byp + Math.cos(ang) * w;
+    return '<line class="arrow" x1="' + f1(x1) + '" y1="' + f1(y1) + '" x2="' + f1(bxp) + '" y2="' + f1(byp) + '"/>' +
+      '<polygon class="arrowh" points="' + f1(x2) + ',' + f1(y2) + ' ' + f1(lx) + ',' + f1(ly) + ' ' + f1(rx) + ',' + f1(ry) + '"/>';
+  }
+  function guideAndTicks(E, n, g, skipY, skipX) {
+    var s = '<path class="guide" d="M' + f1(sx(0)) + ',' + f1(sy(E[1])) + ' H' + f1(sx(E[0])) + ' V' + f1(sy(0)) + '"/>';
+    if (!skipY) s += '<text class="tick" x="' + (L - 7) + '" y="' + f1(sy(E[1]) + 4) + '" text-anchor="end">' + esc(g.yt) + SUBN[n] + '</text>';
+    if (!skipX) s += '<text class="tick" x="' + f1(sx(E[0])) + '" y="' + (sy(0) + 17) + '" text-anchor="middle">' + esc(g.xt) + SUBN[n] + '</text>';
+    return s;
+  }
+
+  function render(g, sh, opt) {
+    opt = opt || {};
+    var out = [];
+    var x0 = sx(0), y0 = sy(0);
+    // axes
+    out.push('<path class="ax" d="M' + x0 + ',' + (T - 4) + ' V' + y0 + ' H' + (L + PW + 8) + '"/>');
+    out.push('<polygon class="axh" points="' + x0 + ',' + (T - 10) + ' ' + (x0 - 4.5) + ',' + (T - 1) + ' ' + (x0 + 4.5) + ',' + (T - 1) + '"/>');
+    out.push('<polygon class="axh" points="' + (L + PW + 14) + ',' + y0 + ' ' + (L + PW + 5) + ',' + (y0 - 4.5) + ' ' + (L + PW + 5) + ',' + (y0 + 4.5) + '"/>');
+    if (opt.hideAxes) {
+      out.push('<text class="axq" transform="translate(20,' + (T + PH / 2) + ') rotate(-90)" text-anchor="middle">Y-axis = ?</text>');
+      out.push('<text class="axq" x="' + (L + PW / 2) + '" y="' + (y0 + 40) + '" text-anchor="middle">X-axis = ?</text>');
+    } else {
+      out.push('<text class="axt" transform="translate(18,' + (T + PH / 2) + ') rotate(-90)" text-anchor="middle">' + esc(g.y) + '</text>');
+      out.push('<text class="axt" x="' + (L + PW / 2) + '" y="' + (y0 + 40) + '" text-anchor="middle">' + esc(g.x) + '</text>');
+    }
+    var mv = (sh && sh.mv) || {};
+    var C = {};
+    g.curves.forEach(function (c) {
+      var base = makeCurve(c), moved = !!mv[c.id], now = moved ? makeCurve(c, mv[c.id]) : base;
+      C[c.id] = { base: base, now: now };
+      var cc = colorClass(c.k);
+      if (moved) {
+        out.push('<path class="cv old ' + cc + '" d="' + pathFor(base) + '"/>');
+        out.push('<path class="cv ' + cc + '" d="' + pathFor(now) + '"/>');
+        out.push(arrow(anchor(base), anchor(now)));
+        if (!opt.hideCurves) {
+          var lp = labelPos(base), ln = labelPos(now);
+          out.push(label(c.m, c.s, SUBN[1], lp[0], lp[1], lp[2], cc + " old"));
+          out.push(label(c.m, c.s, SUBN[2], ln[0], ln[1], ln[2], cc));
+        }
+      } else {
+        out.push('<path class="cv ' + cc + '" d="' + pathFor(base) + '"/>');
+        if (!opt.hideCurves) { var lb = labelPos(base); out.push(label(c.m, c.s, "", lb[0], lb[1], lb[2], cc)); }
+      }
+    });
+    if (g.eq) {
+      var E1 = intersect(C[g.eq[0]].base, C[g.eq[1]].base), E2 = null;
+      if (sh) {
+        if (sh.along) { var cv = C[sh.along[0]].base, xx = E1[0] + sh.along[1]; E2 = [xx, cv.f(xx)]; }
+        else E2 = intersect(C[g.eq[0]].now, C[g.eq[1]].now);
+      }
+      var tk = !opt.hideAxes;
+      if (tk) out.push(guideAndTicks(E1, 1, g, false, false));
+      if (E2 && tk) out.push(guideAndTicks(E2, 2, g, Math.abs(E2[1] - E1[1]) < 5, Math.abs(E2[0] - E1[0]) < 7));
+      out.push('<circle class="pt' + (E2 ? " old" : "") + '" cx="' + f1(sx(E1[0])) + '" cy="' + f1(sy(E1[1])) + '" r="5"/>');
+      if (E2) {
+        out.push('<circle class="pt" cx="' + f1(sx(E2[0])) + '" cy="' + f1(sy(E2[1])) + '" r="5.5"/>');
+        if (sh.along) out.push(arrow(E1, E2));
+      }
+    }
+    if (g.id === "ppc") {
+      var r = 72, a = Math.PI * 0.30;
+      var P = [["A", r * Math.cos(a), r * Math.sin(a)], ["B", 28, 26], ["C", 66, 64]];
+      P.forEach(function (p) {
+        out.push('<circle class="pt" cx="' + f1(sx(p[1])) + '" cy="' + f1(sy(p[2])) + '" r="5"/>');
+        out.push('<text class="ptl" x="' + f1(sx(p[1]) + 8) + '" y="' + f1(sy(p[2]) - 7) + '">' + p[0] + '</text>');
+      });
+    }
+    return out.join("");
+  }
+
+  /* ---------- Atlas ---------- */
+  var cur = { g: GRAPHS[0], sh: null };
+  var picker = document.getElementById("picker");
+  var notes = document.getElementById("notes");
+  var mainSvg = document.getElementById("mainSvg");
+
+  GRAPHS.forEach(function (g) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = g.name; b.dataset.id = g.id;
+    b.addEventListener("click", function () { selectGraph(g.id); });
+    picker.appendChild(b);
+  });
+
+  function selectGraph(id) {
+    cur.g = BY[id]; cur.sh = null;
+    try { localStorage.setItem("mgfg-graph", id); } catch (e) {}
+    Array.prototype.forEach.call(picker.children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.id === id)); });
+    drawAtlas();
+  }
+
+  function drawAtlas() {
+    var g = cur.g, sh = cur.sh;
+    mainSvg.innerHTML = render(g, sh);
+    mainSvg.setAttribute("aria-label", g.full + " graph" + (sh ? ", showing " + sh.label : ""));
+    var h = '';
+    h += '<div class="title"><h2>' + esc(g.full) + '</h2><p>' + esc(g.use) + '</p></div>';
+    h += '<div><h3>Read the axes</h3><div class="axes-id">' +
+      '<div class="axis-row"><span>Y-axis</span><span>' + esc(g.y) + '</span></div>' +
+      '<div class="axis-row"><span>X-axis</span><span>' + esc(g.x) + '</span></div></div></div>';
+    h += '<div><h3>How to recognize it</h3><ul class="tells">' + g.tells.map(function (t) { return "<li>" + t + "</li>"; }).join("") + '</ul></div>';
+    h += '<div><h3>Shift a curve</h3><div class="shifts">' + g.shifts.map(function (s, i) {
+      return '<button type="button" data-i="' + i + '" aria-pressed="' + (sh === s) + '">' + esc(s.label) + '</button>';
+    }).join("") + '<button type="button" class="btn ghost" data-reset="1">Reset</button></div></div>';
+    if (sh) {
+      h += '<div class="readout" aria-live="polite"><p><b>What causes it:</b> ' + esc(sh.cause) + '</p><p><b>What happens:</b> ' + esc(sh.result) + '</p></div>';
+    } else {
+      h += '<div class="readout" aria-live="polite"><p class="muted">Pick a shift above to see its causes and results.</p><p class="muted"><b>Often confused with:</b> ' + esc(g.confuse) + '</p></div>';
+    }
+    notes.innerHTML = h;
+    notes.querySelectorAll(".shifts button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (b.dataset.reset) cur.sh = null;
+        else { var s = g.shifts[+b.dataset.i]; cur.sh = cur.sh === s ? null : s; }
+        drawAtlas();
+      });
+    });
+  }
+
+  // Cheat sheet
+  (function () {
+    var rows = '<thead><tr><th>Graph</th><th>Y-axis</th><th>X-axis</th><th>Curves</th><th>Giveaway</th></tr></thead><tbody>';
+    var give = {
+      adas: "Price level vs. real GDP, with a vertical LRAS",
+      money: "Nominal rate, vertical MS",
+      lf: "Real rate, upward supply",
+      phillips: "Inflation vs. unemployment, downward SRPC",
+      forex: "One currency priced in another",
+      reserves: "Demand flattens out at IORB",
+      ppc: "Goods on both axes, bowed-out curve"
+    };
+    GRAPHS.forEach(function (g) {
+      var cs = g.curves.map(function (c) {
+        var shape = c.k === "vert" ? "vertical" : c.k === "up" ? "up" : c.k === "ppc" ? "bowed out" : c.k === "resD" ? "down, then flat" : "down";
+        return esc(c.m) + (c.s ? "<sub>" + esc(c.s) + "</sub>" : "") + " (" + shape + ")";
+      }).join(", ");
+      rows += '<tr><td class="gname">' + esc(g.name) + '</td><td>' + esc(g.y) + '</td><td>' + esc(g.x) + '</td><td class="mono">' + cs + '</td><td>' + esc(give[g.id]) + '</td></tr>';
+    });
+    document.getElementById("cheat").innerHTML = rows + "</tbody>";
+  })();
+
+  /* ---------- Look-alikes ---------- */
+  var PAIRS = [
+    {
+      a: "money", b: "lf", title: "Money Market vs. Loanable Funds",
+      rows: [
+        ["Y-axis", "<b>Nominal</b> interest rate (i)", "<b>Real</b> interest rate (r)"],
+        ["Supply curve", "Vertical. The Fed sets it.", "Slopes up. Savers lend more at higher rates."],
+        ["X-axis", "Quantity of money", "Quantity of loanable funds"],
+        ["Use it for", "Monetary policy and open-market operations", "Government borrowing, saving, crowding out"]
+      ],
+      tip: "Look at supply first. Vertical means money market; upward-sloping means loanable funds."
+    },
+    {
+      a: "adas", b: "phillips", title: "AD–AS vs. Phillips Curve",
+      rows: [
+        ["Y-axis", "Price <b>level</b>", "Inflation <b>rate</b> (%)"],
+        ["X-axis", "Real GDP (output)", "Unemployment rate (%)"],
+        ["Short-run curve", "SRAS slopes <b>up</b>", "SRPC slopes <b>down</b>"],
+        ["Long-run curve", "LRAS at full-employment output", "LRPC at the natural rate of unemployment"]
+      ],
+      tip: "They are mirror images. AD shifting right is a move up and left along the SRPC. SRAS shifting left shifts the SRPC right."
+    },
+    {
+      a: "lf", b: "forex", title: "Loanable Funds vs. Foreign Exchange",
+      rows: [
+        ["Y-axis", "Real interest rate (r)", "Exchange rate, e.g. € per $"],
+        ["X-axis", "Quantity of loanable funds", "Quantity of a currency ($)"],
+        ["Curve labels", "S<sub>LF</sub>, D<sub>LF</sub>", "S<sub>$</sub>, D<sub>$</sub>"],
+        ["Price goes up means", "Borrowing costs more", "The currency appreciated"]
+      ],
+      tip: "The curves look the same, so the Y-axis decides it. They link up: a higher U.S. real interest rate raises demand for dollars."
+    },
+    {
+      a: "money", b: "reserves", title: "Money Market vs. Reserves Market",
+      rows: [
+        ["Y-axis", "Nominal interest rate (i)", "Federal funds rate (FFR)"],
+        ["Demand curve", "Straight, slopes down", "Slopes down, then goes flat at IORB"],
+        ["Fed's main tool", "Change the money supply (bond purchases)", "Change IORB, which moves the flat part"],
+        ["X-axis", "Quantity of money", "Quantity of reserves"]
+      ],
+      tip: "Both have vertical supply. If demand bends and goes flat, it is the reserves market."
+    }
+  ];
+  (function () {
+    var h = PAIRS.map(function (p) {
+      var A = BY[p.a], B = BY[p.b];
+      var t = '<div class="tablebox"><table><thead><tr><th></th><th>' + esc(A.name) + '</th><th>' + esc(B.name) + '</th></tr></thead><tbody>' +
+        p.rows.map(function (r) { return '<tr><td class="mono">' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join("") + '</tbody></table></div>';
+      return '<article class="pair"><div class="pair-head"><h2>' + esc(p.title) + '</h2></div>' +
+        '<div class="minis"><div class="mini"><svg viewBox="0 0 450 352" role="img" aria-label="' + esc(A.full) + '">' + render(A, null) + '</svg><div class="cap">' + esc(A.name) + '</div></div>' +
+        '<div class="mini"><svg viewBox="0 0 450 352" role="img" aria-label="' + esc(B.full) + '">' + render(B, null) + '</svg><div class="cap">' + esc(B.name) + '</div></div></div>' +
+        t + '<p class="tip"><b>Tell them apart:</b> ' + p.tip + '</p></article>';
+    }).join("");
+    document.getElementById("pairs").innerHTML = h;
+  })();
+
+  /* ---------- Quiz ---------- */
+  var SCEN = [
+    { q: "The Fed buys government bonds on the open market. Which graph shows the immediate effect on the nominal interest rate?", a: "money", why: "Buying bonds increases the money supply. MS shifts right and the nominal interest rate falls." },
+    { q: "Congress runs a bigger budget deficit and borrows to pay for it. Which graph shows crowding out?", a: "lf", why: "Government borrowing raises demand for loanable funds, which pushes up the real interest rate and crowds out private investment." },
+    { q: "People start expecting higher inflation, so the inflation–unemployment tradeoff gets worse.", a: "phillips", why: "Higher expected inflation shifts the SRPC to the right." },
+    { q: "A drought destroys crops. The price level rises and output falls.", a: "adas", why: "A negative supply shock shifts SRAS left, causing stagflation on the AD–AS graph." },
+    { q: "Japanese investors want to buy more U.S. bonds. What happens to the value of the dollar?", a: "forex", why: "They need dollars to buy U.S. bonds, so demand for dollars rises and the dollar appreciates." },
+    { q: "The Fed raises the interest rate it pays on reserve balances (IORB).", a: "reserves", why: "Raising IORB lifts the flat part of reserve demand, which raises the federal funds rate." },
+    { q: "A country discovers new technology that lets it make more of both of its two goods.", a: "ppc", why: "More productive capacity for two goods is an outward shift of the PPC." },
+    { q: "Consumers become more optimistic and spend more. What happens to real GDP and the price level?", a: "adas", why: "Consumption is part of AD. AD shifts right, raising both real GDP and the price level." },
+    { q: "Households decide to save a bigger share of their income. What happens to the real interest rate?", a: "lf", why: "More saving shifts the supply of loanable funds right and the real interest rate falls." },
+    { q: "In the short run, unemployment drops below the natural rate while inflation climbs.", a: "phillips", why: "That is a movement up and to the left along the SRPC." },
+    { q: "Americans buy more imported cars from Germany. What happens in the market for U.S. dollars?", a: "forex", why: "Americans sell dollars to get euros, so the supply of dollars rises and the dollar depreciates." },
+    { q: "Rising real GDP means people want to hold more money for everyday purchases.", a: "money", why: "Money demand shifts right, raising the nominal interest rate." },
+    { q: "High unemployment means the economy is producing well below what its resources allow, for two goods.", a: "ppc", why: "Unused resources put the economy at a point inside the PPC." },
+    { q: "Reserves fall so low that small changes in reserves start to move the federal funds rate.", a: "reserves", why: "Supply has moved into the sloped part of reserve demand, so the market is no longer in the ample-reserves region." },
+    { q: "An economy has an inflationary gap: output is above full employment.", a: "adas", why: "The gap is the distance between short-run equilibrium output and LRAS on the AD–AS graph." },
+    { q: "The Fed sells bonds to fight inflation. Which graph shows the nominal interest rate rising?", a: "money", why: "Selling bonds reduces the money supply. MS shifts left and the nominal interest rate rises." }
+  ];
+
+  var quiz = { mode: "name", right: 0, total: 0, answered: false, item: null, lastId: null, bag: [] };
+  var qc = document.getElementById("quizcard");
+  var scoreEl = document.getElementById("score");
+  var modeName = document.getElementById("modeName"), modeScen = document.getElementById("modeScen");
+
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+  function newItem() {
+    quiz.answered = false;
+    if (quiz.mode === "name") {
+      var g; do { g = pick(GRAPHS); } while (g.id === quiz.lastId);
+      quiz.lastId = g.id;
+      var hideAxes = Math.random() < 0.5;
+      var sh = Math.random() < 0.5 ? pick(g.shifts) : null;
+      var others = shuffle(GRAPHS.filter(function (x) { return x.id !== g.id; })).slice(0, 3);
+      quiz.item = { g: g, hideAxes: hideAxes, sh: sh, choices: shuffle(others.concat([g])) };
+    } else {
+      if (!quiz.bag.length) quiz.bag = shuffle(SCEN.slice());
+      quiz.item = { s: quiz.bag.pop(), choices: GRAPHS.slice() };
+    }
+    drawQuiz();
+  }
+
+  function drawQuiz() {
+    var it = quiz.item, h = "";
+    if (quiz.mode === "name") {
+      h += '<div class="figure"><svg viewBox="0 0 450 352" role="img" aria-label="Mystery graph">' + render(it.g, it.sh, { hideAxes: it.hideAxes, hideCurves: !it.hideAxes }) + '</svg></div>';
+      h += '<div class="qcol"><div><p class="qprompt">Which graph is this?</p><p class="qhint">' +
+        (it.hideAxes ? "The axis labels are hidden. Use the curve names and shapes." : "The curve labels are hidden. Use the axes and the curve shapes.") + '</p></div>';
+      h += '<div class="choices">' + it.choices.map(function (c) { return '<button type="button" data-id="' + c.id + '">' + esc(c.name) + '</button>'; }).join("") + '</div>';
+      h += '<div id="fb"></div></div>';
+    } else {
+      h += '<div class="scenario-box"><h3>Scenario</h3><p class="qprompt">' + esc(it.s.q) + '</p><p class="qhint">Which graph would you draw to show this?</p></div>';
+      h += '<div class="qcol"><div class="choices">' + it.choices.map(function (c) { return '<button type="button" data-id="' + c.id + '">' + esc(c.name) + '</button>'; }).join("") + '</div><div id="fb"></div></div>';
+    }
+    qc.innerHTML = h;
+    qc.querySelectorAll(".choices button").forEach(function (b) { b.addEventListener("click", function () { answer(b.dataset.id); }); });
+  }
+
+  function answer(id) {
+    if (quiz.answered) return;
+    quiz.answered = true;
+    var it = quiz.item, correct = quiz.mode === "name" ? it.g.id : it.s.a, ok = id === correct, G = BY[correct];
+    quiz.total++; if (ok) quiz.right++;
+    scoreEl.innerHTML = "Score <b>" + quiz.right + "</b> / " + quiz.total;
+    qc.querySelectorAll(".choices button").forEach(function (b) {
+      b.disabled = true;
+      if (b.dataset.id === correct) b.classList.add("right");
+      else if (b.dataset.id === id) b.classList.add("wrong");
+    });
+    var why = quiz.mode === "name"
+      ? (it.hideAxes ? "The labels were " + G.curves.map(function (c) { return c.m + (c.s || ""); }).join(" and ") + ". Its axes are " + G.y + " (Y) and " + G.x + " (X)."
+                     : "The axes were " + G.y + " (Y) and " + G.x + " (X). " + G.tells[1].replace(/<[^>]+>/g, ""))
+      : it.s.why;
+    var fb = document.getElementById("fb");
+    fb.className = "feedback " + (ok ? "ok" : "no");
+    fb.innerHTML = '<p class="verdict">' + (ok ? "Correct" : "Not quite. It's the " + esc(G.name) + (/(Market|Curve|Funds|Exchange)$/.test(G.name) ? "" : " graph")) + '</p><p>' + esc(why) + '</p>' +
+      '<p style="margin-top:10px"><button type="button" class="btn" id="nextQ">Next question</button></p>';
+    document.getElementById("nextQ").addEventListener("click", newItem);
+    document.getElementById("nextQ").focus();
+  }
+
+  function setMode(m) {
+    quiz.mode = m;
+    modeName.setAttribute("aria-pressed", String(m === "name"));
+    modeScen.setAttribute("aria-pressed", String(m === "scen"));
+    newItem();
+  }
+  modeName.addEventListener("click", function () { setMode("name"); });
+  modeScen.addEventListener("click", function () { setMode("scen"); });
+
+  /* ---------- Views ---------- */
+  var VIEWS = ["atlas", "lookalikes", "quiz"];
+  function showView() {
+    var v = (location.hash || "").replace("#", "");
+    if (VIEWS.indexOf(v) < 0) v = "atlas";
+    VIEWS.forEach(function (n) { document.getElementById("view-" + n).hidden = n !== v; });
+    document.querySelectorAll("nav.tabs a").forEach(function (a) {
+      if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("hashchange", showView);
+
+  var saved = null;
+  try { saved = localStorage.getItem("mgfg-graph"); } catch (e) {}
+  selectGraph(saved && BY[saved] ? saved : "adas");
+  newItem();
+  showView();
+})();
+</script>
+</body>
+</html>
