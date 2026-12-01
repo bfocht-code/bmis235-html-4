@@ -186,6 +186,19 @@ td.mono { font-family: var(--f-mono); font-size: 0.84rem; }
 .arrowh { fill: var(--ink); }
 .zone { fill: var(--muted); font: 500 11px var(--f-mono); }
 
+/* Problem box */
+.problem { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; display: grid; gap: 10px; }
+.problem label { font: 700 1.05rem var(--f-display); }
+.problem .sub { color: var(--muted); font-size: 0.88rem; margin: -6px 0 0; }
+.problem textarea { width: 100%; min-height: 96px; resize: vertical; font: 15px/1.5 var(--f-body); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.problem textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.prow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.suggest { display: grid; gap: 8px; }
+.sug { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.sug b { font-family: var(--f-display); }
+.sug .why { color: var(--muted); font-size: 0.85rem; flex: 1 1 220px; min-width: 0; }
+.sug.top { border-color: var(--accent); }
+
 footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--line); }
 footer .wrap { padding-block: 16px; }
 @media (prefers-reduced-motion: no-preference) {
@@ -210,6 +223,19 @@ footer .wrap { padding-block: 16px; }
 </header>
 
 <main>
+  <section class="wrap" style="padding-block:22px 0">
+    <div class="problem">
+      <label for="probText">Explain your problem</label>
+      <p class="sub">Type or paste the question you're stuck on. The guide will suggest which graph to draw. Your text stays in this browser.</p>
+      <textarea id="probText" placeholder="Example: The government increases its budget deficit and borrows more. What happens to the real interest rate and private investment?"></textarea>
+      <div class="prow">
+        <button type="button" class="btn" id="probGo">Suggest a graph</button>
+        <button type="button" class="btn ghost" id="probClear">Clear</button>
+      </div>
+      <div class="suggest" id="probOut" aria-live="polite"></div>
+    </div>
+  </section>
+
   <!-- ATLAS -->
   <section id="view-atlas" class="wrap">
     <div>
@@ -781,6 +807,51 @@ footer .wrap { padding-block: 16px; }
   }
   modeName.addEventListener("click", function () { setMode("name"); });
   modeScen.addEventListener("click", function () { setMode("scen"); });
+
+
+  /* ---------- Problem box ---------- */
+  var KW = {
+    adas: ["price level", "real gdp", "output", "recession", "inflationary gap", "recessionary gap", "stagflation", "aggregate demand", "aggregate supply", "ad ", "sras", "lras", "consumer spending", "confidence", "government spending", "tax", "fiscal", "supply shock", "oil", "full employment", "drought"],
+    money: ["money supply", "money demand", "nominal interest", "open market", "buys bonds", "buy bonds", "sells bonds", "sell bonds", "discount rate", "reserve requirement", "monetary policy", "money market"],
+    lf: ["loanable funds", "real interest", "crowding out", "crowd out", "deficit", "borrow", "saving", "save", "private investment", "surplus"],
+    phillips: ["phillips", "unemployment rate", "inflation rate", "natural rate", "expected inflation", "inflation expectations", "tradeoff", "trade-off", "srpc", "lrpc"],
+    forex: ["exchange rate", "currency", "dollar", "euro", "yen", "peso", "appreciat", "depreciat", "export", "import", "foreign"],
+    reserves: ["reserves", "federal funds", "fed funds", "iorb", "interest on reserve", "ample", "administered rate"],
+    ppc: ["production possibilit", "ppc", "ppf", "opportunity cost", "two goods", "capital goods", "consumer goods", "efficien", "scarcity", "unattainable", "technology"]
+  };
+  var probText = document.getElementById("probText"), probOut = document.getElementById("probOut");
+  try { probText.value = localStorage.getItem("mgfg-problem") || ""; } catch (e) {}
+  probText.addEventListener("input", function () { try { localStorage.setItem("mgfg-problem", probText.value); } catch (e) {} });
+  function suggest() {
+    var t = " " + probText.value.toLowerCase().replace(/\s+/g, " ") + " ";
+    if (!t.trim()) { probOut.innerHTML = '<p class="sub" style="margin:0">Type your problem above first.</p>'; return; }
+    var res = GRAPHS.map(function (g) {
+      var hits = KW[g.id].filter(function (k) { return t.indexOf(k) >= 0; });
+      return { g: g, hits: hits };
+    }).filter(function (r) { return r.hits.length; }).sort(function (a, b) { return b.hits.length - a.hits.length; }).slice(0, 3);
+    if (!res.length) {
+      probOut.innerHTML = '<p class="sub" style="margin:0">No clear match. Look for what the question asks about: a price level or GDP (AD–AS), an interest rate (money market or loanable funds), unemployment (Phillips curve), a currency (foreign exchange), or two goods (PPC).</p>';
+      return;
+    }
+    probOut.innerHTML = res.map(function (r, i) {
+      return '<div class="sug' + (i === 0 ? ' top' : '') + '"><b>' + (i === 0 ? 'Best match: ' : 'Also consider: ') + esc(r.g.name) + '</b>' +
+        '<span class="why">Matched: ' + r.hits.map(function (h) { return '“' + esc(h.trim()) + '”'; }).join(", ") + '</span>' +
+        '<button type="button" class="btn" data-open="' + r.g.id + '">Open graph</button></div>';
+    }).join("") + '<p class="sub" style="margin:0">Suggestions come from keywords, so double-check against the axes. Many problems use two graphs in a row (for example, money market then AD–AS).</p>';
+    probOut.querySelectorAll("[data-open]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        selectGraph(b.dataset.open);
+        if (location.hash !== "#atlas") location.hash = "atlas";
+        document.getElementById("picker").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  }
+  document.getElementById("probGo").addEventListener("click", suggest);
+  document.getElementById("probClear").addEventListener("click", function () {
+    probText.value = ""; probOut.innerHTML = "";
+    try { localStorage.removeItem("mgfg-problem"); } catch (e) {}
+    probText.focus();
+  });
 
   /* ---------- Views ---------- */
   var VIEWS = ["atlas", "lookalikes", "quiz"];
